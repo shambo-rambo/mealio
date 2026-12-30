@@ -194,11 +194,14 @@ const itemSchema = z.object({
 type Line = typeof itemLines.$inferSelect
 
 async function attachLines<T extends { id: string }>(db: AppDB, items: T[]) {
-  if (items.length === 0) return items.map((i) => ({ ...i, lines: [] as Line[] }))
-  const lines = await db.query.itemLines.findMany({
-    where: inArray(itemLines.itemId, items.map((i) => i.id)),
-    orderBy: [asc(itemLines.createdAt)],
-  })
+  // D1 allows at most 100 bound values per query, so long lists are looked up in batches.
+  const lines: Line[] = []
+  for (let i = 0; i < items.length; i += 50) {
+    lines.push(...await db.query.itemLines.findMany({
+      where: inArray(itemLines.itemId, items.slice(i, i + 50).map((item) => item.id)),
+      orderBy: [asc(itemLines.createdAt)],
+    }))
+  }
   return items.map((i) => ({ ...i, lines: lines.filter((l) => l.itemId === i.id) }))
 }
 
