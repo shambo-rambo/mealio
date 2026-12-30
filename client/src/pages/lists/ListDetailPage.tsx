@@ -956,7 +956,7 @@ function ShopPlanView({ listId }: { listId: string }) {
 
 function ShoppingListPage() {
   const { id: listId } = useParams<{ id: string }>()
-  const { data: items, isLoading } = useItemsQuery(listId ?? null)
+  const { data: items, isLoading, isError, refetch } = useItemsQuery(listId ?? null)
   const { data: lists = [] } = useListsQuery()
   const { data: stores = [], isSuccess: storesLoaded } = useStoresQuery()
   const { data: pantryHistory = [] } = usePantryHistoryQuery()
@@ -1111,6 +1111,13 @@ function ShoppingListPage() {
             <CategorySkeleton />
             <CategorySkeleton />
           </div>
+        ) : isError && !items ? (
+          <EmptyState
+            icon="cloud_off"
+            title="Couldn't load this list"
+            description="Your items are safe. Check your connection and try again."
+            action={{ label: 'Try again', onClick: () => refetch() }}
+          />
         ) : filteredItems.length === 0 ? (
           <EmptyState
             icon="shopping_basket"

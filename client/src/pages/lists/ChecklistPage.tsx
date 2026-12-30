@@ -10,7 +10,7 @@ import type { ShoppingList } from '../../types'
 /** A plain checklist: used for every list kind except shopping. */
 export function ChecklistPage({ list }: { list: ShoppingList }) {
   const kind = kindOf(list.kind)
-  const { data: items, isLoading } = useItemsQuery(list.id)
+  const { data: items, isLoading, isError, refetch } = useItemsQuery(list.id)
   const addItem = useAddItemMutation(list.id)
   const toggle = useToggleItemMutation(list.id)
   const remove = useDeleteItemMutation(list.id)
@@ -84,6 +84,13 @@ export function ChecklistPage({ list }: { list: ShoppingList }) {
       <main className="pt-topbar px-6 mt-4 space-y-3">
         {isLoading ? (
           [1, 2, 3].map((n) => <Skeleton key={n} className="h-14 rounded-2xl" />)
+        ) : isError && !items ? (
+          <EmptyState
+            icon="cloud_off"
+            title="Couldn't load this list"
+            description="Your items are safe. Check your connection and try again."
+            action={{ label: 'Try again', onClick: () => refetch() }}
+          />
         ) : !items?.length ? (
           <EmptyState icon={kind.icon} title="Nothing here yet" description={kind.emptyHint} />
         ) : (
